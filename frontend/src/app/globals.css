@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #f6f8fc;
+  --surface-card: #ffffff;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --border-subtle: #e2e8f0;
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(79, 70, 229, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(99, 102, 241, 0.06), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(14, 165, 233, 0.04), transparent 55%);
+  background-attachment: fixed;
+  color: var(--ink-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Animaciones personalizadas suaves (GPU-composited: opacity + transform)
+   ========================================================================== */
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes messageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-enter {
+  animation: drawerEnter 240ms var(--ease-out-expo) both;
+}
+
+.animate-page-enter {
+  animation: pageEnter 280ms var(--ease-out-expo) both;
+}
+
+.animate-card-enter {
+  animation: cardEnter 320ms var(--ease-out-expo) both;
+}
+
+.animate-message-enter {
+  animation: messageEnter 220ms var(--ease-out-expo) both;
+}
+
+.bar-fill-animate {
+  transform-origin: left center;
+  animation: barGrow 520ms var(--ease-out-expo) both;
+}
+
+.stagger-1 {
+  animation-delay: 35ms;
+}
+
+.stagger-2 {
+  animation-delay: 75ms;
+}
+
+.stagger-3 {
+  animation-delay: 115ms;
+}
+
+.stagger-4 {
+  animation-delay: 155ms;
+}
+
+/* Superficies y controles táctiles */
+.surface-card {
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 180ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-out-expo),
+    transform 220ms var(--ease-out-expo);
+}
+
+.card-interactive {
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 180ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-out-expo),
+    transform 220ms var(--ease-out-expo);
+}
+
+.card-interactive:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.btn-tactile {
+  transition:
+    background-color 160ms var(--ease-smooth),
+    border-color 160ms var(--ease-smooth),
+    color 160ms var(--ease-smooth),
+    box-shadow 180ms var(--ease-out-expo),
+    transform 120ms var(--ease-out-expo);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Scrollbar discreta en escritorios */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+/* Respeto estricto a accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-card-enter,
+  .animate-message-enter,
+  .animate-drawer-enter,
+  .bar-fill-animate {
+    animation: none !important;
+  }
+  .card-interactive:hover,
+  .btn-tactile:active {
+    transform: none !important;
+  }
+}

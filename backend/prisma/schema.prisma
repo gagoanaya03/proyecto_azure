@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Area {
+  id             String        @id @default(uuid())
+  nombre         String        @unique
+  descripcion    String
+  tiposActividad String[]      @map("tipos_actividad")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  practicantes   Practicante[]
+  actividades    Actividad[]
+
+  @@map("areas")
+}
+
+model Proyecto {
+  id          String      @id @default(uuid())
+  codigo      String      @unique
+  nombre      String
+  descripcion String
+  estado      String      @default("Activo")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  actividades Actividad[]
+
+  @@map("proyectos")
+}
+
+model Practicante {
+  id             String      @id @default(uuid())
+  codigo         String      @unique
+  nombre         String
+  cicloAcademico String      @map("ciclo_academico")
+  githubUser     String      @default("") @map("github_user")
+  areaId         String      @map("area_id")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  area           Area        @relation(fields: [areaId], references: [id])
+  actividades    Actividad[]
+
+  @@index([areaId])
+  @@map("practicantes")
+}
+
+model Actividad {
+  id                       String              @id @default(uuid())
+  codigo                   String              @unique
+  titulo                   String
+  proyectoId               String              @map("proyecto_id")
+  practicanteId            String              @map("practicante_id")
+  areaId                   String              @map("area_id")
+  fechaAsignacion          DateTime            @default(now()) @map("fecha_asignacion")
+  fechaLimite              DateTime            @map("fecha_limite")
+  estado                   String              @default("Pendiente")
+
+  // 8 predictores exactos congelados al instante de asignación (prevención de data leakage)
+  area                     String
+  tipo_actividad           String
+  complejidad              String
+  esfuerzo_estimado_horas  Float
+  plazo_horas              Float
+  carga_trabajo_horas      Float
+  disponibilidad_horas_dia Float
+  dependencias_pendientes  Int
+
+  createdAt                DateTime            @default(now()) @map("created_at")
+  updatedAt                DateTime            @updatedAt @map("updated_at")
+
+  proyecto                 Proyecto            @relation(fields: [proyectoId], references: [id])
+  practicante              Practicante         @relation(fields: [practicanteId], references: [id])
+  areaRef                  Area                @relation(fields: [areaId], references: [id])
+  predicciones             Prediccion[]
+  consultas                HistorialConsulta[]
+
+  @@index([area])
+  @@index([complejidad])
+  @@index([proyectoId])
+  @@index([practicanteId])
+  @@map("actividades")
+}
+
+model Prediccion {
+  id                          String    @id @default(uuid())
+  actividadId                 String    @map("actividad_id")
+  incumple_plazo              Int
+  probabilidad_incumplimiento Float
+  esfuerzo_predicho_horas     Float
+  origen_inferencia           String
+  origen_clasificacion        String    @default("LOCAL_MODEL_FALLBACK")
+  origen_regresion            String    @default("LOCAL_MODEL_FALLBACK")
+  fecha_prediccion            DateTime  @default(now())
+
+  actividad                   Actividad @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+
+  @@index([actividadId, fecha_prediccion])
+  @@map("predicciones")
+}
+
+model HistorialConsulta {
+  id                   String     @id @default(uuid())
+  session_id           String
+  previous_response_id String?
+  response_id          String     @unique
+  actividadId          String?    @map("actividad_id")
+  agent_type           String     @default("planificacion")
+  mensaje_usuario      String
+  respuesta_asistente  String
+  origen_asistente     String     @default("LOCAL_ASSISTANT_FALLBACK")
+  herramientas_usadas  String[]   @default([])
+  timestamp            DateTime   @default(now())
+
+  actividad            Actividad? @relation(fields: [actividadId], references: [id], onDelete: SetNull)
+
+  @@index([session_id, timestamp])
+  @@index([actividadId])
+  @@map("historial_consultas")
+}
+
+model TicketSoporte {
+  id            String   @id @default(uuid())
+  codigo        String   @unique
+  asunto        String
+  categoria     String
+  prioridad     String
+  estado        String
+  descripcion   String
+  fechaCreacion DateTime @default(now()) @map("fecha_creacion")
+
+  @@map("tickets_soporte")
+}
